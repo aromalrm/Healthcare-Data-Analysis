@@ -1,88 +1,90 @@
-# Healthcare Data in SQL and Visualization in Tableau
+# Healthcare Data Analysis with SQL and Tableau
 
-This healthcare analytics project uses SQL queries to explore various use cases such as patient volumes, emergency room throughput, and procedures.
+A healthcare analytics portfolio project built with synthetic patient data. It combines SQL Server queries with prepared CSV and Excel extracts for analyzing encounter volume, patient demographics, emergency-department throughput, cost of care, procedures, blood-pressure management, and flu-shot coverage.
 
-The sample data is generated from Synthea and not associated with a specific electronic healthcare record platform. This data is not reflective of any current or past performance or clinical data for any patient, health system, insurance provider, or any other entity. All data is fake and made available for educational purposes only. 
+> All records in this repository are synthetic and intended only for education and portfolio demonstration. They do not represent real patients, providers, or health systems and must not be used for clinical decisions.
 
-In this project first of all I look at volumes, which give an idea of how much activity is going on with the healthcare system and help identify opportunities for growth or where further support might be needed. 
+## Project scope
 
-  Sample questions:
-  
-  - How many encounters did we have before the year 2020?
-  - How many distinct patients did we treat before the year 2020?
-  - How many distinct encounter classes are documented?
-  - How many inpatient/ ambulatory encounters did we have before the year 2020?
-    
-Then I look at who our patients are. 
+The SQL analysis addresses five operational areas:
 
-  Sample questions:
+- **Patient and encounter volume:** encounter counts, unique patients, care settings, age, race, ethnicity, and geography.
+- **Emergency care:** emergency encounter volume, treated conditions, and throughput in minutes.
+- **Cost and coverage:** claim cost, payer coverage, encounter-class cost, and payer coverage percentages.
+- **Procedures:** procedure mix, care setting, organization, year-over-year activity, and demographic comparisons.
+- **Population health:** uncontrolled hypertension, associated medications and providers, and flu immunization coverage.
 
-  - What is our patient mix by gender, race and ethnicity?
-  - What about age?
-  - How many states and zip codes do we treat patients from?
-  - Which state, zip, and county do we treat the most patients from?
-  - What is our patient mix for patients who had an inpatient encounter in 2019?
-  - How many inpatient encounters did we have in the entire dataset where the patient was at least 21 years old at the time of the encounter start?
+The repository also contains denormalized extracts suitable for building flu-shot, encounter, and emergency-room dashboards in Tableau or another BI tool.
 
-Next, I'd like to know what is happening in the ER. I check ER throughput (a key indicator of volume, patient access, and system’s ability to support its community).
+## Data inventory
 
-  Sample questions:
+| File | Rows | Purpose |
+| --- | ---: | --- |
+| `Healthcare Demo Data.csv` | 21,669 | Encounter, patient, payer, and organization dashboard extract |
+| `Hospital ER.csv` | 9,216 | Emergency-room waiting time, referrals, demographics, and satisfaction |
+| `Flu Demo Data.csv` | 4,927 | Patient-level flu-shot dashboard extract |
+| `Flu shot 2019.xlsx` | 903 | Prepared flu-shot workbook data |
+| `synthea_sample_data_csv_apr2020/encounters.csv` | 53,346 | Normalized Synthea encounter records |
+| `synthea_sample_data_csv_apr2020/medications.csv` | 42,989 | Medication records |
+| `synthea_sample_data_csv_apr2020/immunizations.csv` | 15,478 | Immunization records |
+| `synthea_sample_data_csv_apr2020/conditions.csv` | 8,376 | Diagnosed-condition records |
 
-  - How many emergency encounters did we have in 2019?
-  - What conditions were treated in those encounters?
-  - What was the emergency throughput and how did that vary by condition treated?
-  - How many emergency encounters did we have before 2020?
-  - Which condition was most documented for emergency encounters before 2020?
-  - How many conditions for emergency encounters before 2020 had average ER throughputs above 100 minutes? 
+The Synthea directory also includes allergies, care plans, devices, and imaging studies.
 
-Next, I want to see what cost of care looks like for our patients. Because cost of care varies by many factors including care received and healthcare insurance coverage. The financial impact of these costs can significantly affect each patient.
+## Verified dataset snapshot
 
-  Sample questions:
+- 53,346 encounter rows covering 1,171 distinct synthetic patients.
+- Six documented encounter classes.
+- Ambulatory and wellness encounters are the two largest classes in the bundled encounter file.
+- The emergency-room extract contains 9,216 visits with an average recorded waiting time of approximately 35.3 minutes.
+- Satisfaction is missing for 6,699 emergency-room rows, so satisfaction analysis should always report the available-response denominator.
 
-  - What is total claim cost for each encounter in 2019?
-  - What is total payer coverage for each encounter in 2019?
-  - Which encounter types had the highest cost?
-  - Which encounter types had the highest cost covered by payers?
-  - Which payer had the highest claim coverage percentage (total payer coverage/ total claim cost) for ambulatory encounters before 2020?
+## Repository structure
 
-Then I look at what procedures we are performing. Many patient treatments may involve various procedures. Analyzing this information can help us identify what procedures are needed most to guide further expansion of support to meet evolving healthcare needs.
+```text
+.
+├── synthea_sample_data_csv_apr2020/
+│   ├── allergies.csv
+│   ├── careplans.csv
+│   ├── conditions.csv
+│   ├── devices.csv
+│   ├── encounters.csv
+│   ├── imaging_studies.csv
+│   ├── immunizations.csv
+│   └── medications.csv
+├── Flu Demo Data.csv
+├── Flu shot 2019.xlsx
+├── Healthcare Demo Data.csv
+├── Healthcare_Data_Analysis.sql
+├── Hospital ER.csv
+└── README.md
+```
 
-  Sample questions:
+## Running the SQL analysis
 
-  - How many different types of procedures did we perform in 2019?
-  - How many procedures were performed across each care setting (inpatient/ambulatory)?
-  - Which organizations performed the most inpatient procedures in 2019?
-  - How many Colonoscopy procedures were performed before 2020?
-  - Compare our total number of procedures in 2018 to 2019. Did we perform more procedures in 2019 or less?
-  - Which organizations performed the most Auscultation of the fetal heart procedures before 2020?
-  - Which race had the highest number of procedures done in 2019?
-  - Which race had the highest number of Colonoscopy procedures performed before 2020?
-    
-Finally I want to look at blood pressure management. Blood pressure is a key indicator of cardiovascular health. 
+`Healthcare_Data_Analysis.sql` uses Microsoft SQL Server T-SQL and expects a database named `Healthcare` with tables in the `dbo` schema.
 
-  Sample questions:
+1. Install or connect to Microsoft SQL Server and create the `Healthcare` database.
+2. Import a complete Synthea CSV export into tables whose names match the SQL file.
+3. Open `Healthcare_Data_Analysis.sql` in SQL Server Management Studio or Azure Data Studio.
+4. Run the queries by analysis section and inspect the returned result sets.
 
-  - How many patients had documented uncontrolled hypertension at any time in 2018 and 2019?
-  - Which providers treated patients with uncontrolled hypertension in 2018 and 2019?
-  - What medications were given to patients with uncontrolled hypertension?
-  - If we used a lower cut off of 135/85 for hypertension than the 140/90 discussed in the lecture, how many patients would have been documented hypertension at any time across 2018 or 2019?
-  - What was the most commonly prescribed medication to the patients with hypertension (as identified as having a BP over 140/90 at any point in 2018 or 2019)?
-  - Which race had the highest total number of patients with a BP of 140/90 before 2020?
-  - Which race had the highest percentage of blood pressure readings that were above 140/90 and taken before 2020?
+### Important prerequisite
 
-In this healthcare analytics project, I build some dashoboards in tableau for flu shots, emergency room visits, and encounters.
+The full SQL file references `patients`, `payers`, `procedures`, `organizations`, `observations`, and `providers`. Those normalized source tables are **not bundled in this repository**, so the complete query collection cannot be reproduced from the included Synthea folder alone. Supply the missing tables from the same Synthea export before running those sections. Queries based only on bundled tables—such as several encounter, condition, medication, and immunization queries—can be used once those CSVs are imported.
 
-[View Flu Shot Dashboard](https://public.tableau.com/app/profile/yuan.hong1407/viz/ImmunizationDashboard_17059437063380/Dashboard1)
+## Using the dashboard extracts
 
-[View Emergency Room Visit Dashboard](https://public.tableau.com/app/profile/yuan.hong1407/viz/ERDashboard_17056878215500/Dashboard1)
+Connect Tableau, Power BI, or another BI tool directly to any of the prepared CSV files. Validate data types after import, particularly dates, ZIP codes, identifiers, binary indicator fields, and nullable satisfaction scores.
 
-[View Encounter Dashboard 1](https://public.tableau.com/app/profile/yuan.hong1407/viz/EncounterDashboard1/Dashboard2)
+## Limitations
 
-[View Encounter Dashboard 2](https://public.tableau.com/app/profile/yuan.hong1407/viz/EncounterDashboard2/Dashboard1)
+- This is synthetic data and has no clinical validity.
+- Some SQL age calculations use `GETDATE()`, so results can change depending on execution date.
+- Several analyses require normalized Synthea tables that are not included here.
+- Dashboard workbook files are not stored in the repository; the prepared source extracts are included.
+- Counts from denormalized dashboard extracts should not automatically be expected to match the normalized Synthea tables.
 
+## Technologies
 
-
-
-
-
-
+Microsoft SQL Server, T-SQL, Tableau-compatible CSV/Excel extracts, and Synthea synthetic healthcare data.
